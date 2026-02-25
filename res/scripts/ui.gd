@@ -1,8 +1,6 @@
 extends CanvasLayer
 ## UI: start screen, HUD (score, highscore), pause, game over, feather particles.
 
-signal start_pressed
-
 @onready var start_screen: Control = $StartScreen
 @onready var hud: Control = $HUD
 @onready var score_label: Label = $HUD/ScoreLabel

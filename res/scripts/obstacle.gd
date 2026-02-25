@@ -2,9 +2,9 @@ extends Area2D
 ## Obstacle: falls from top, type (car/cyclist/statue) drawn as shapes.
 ## Reports collision to pigeon; can trigger near_miss when passing by.
 
-enum Type { CAR, CYCLIST, STATUE }
+enum ObstacleType { CAR, CYCLIST, STATUE }
 
-var obstacle_type: Type
+var obstacle_type: ObstacleType
 var fall_speed: float = 120.0
 var viewport_size: Vector2
 var pigeon: Node2D
@@ -16,7 +16,7 @@ var near_miss_emitted: bool = false
 
 func _ready() -> void:
 	viewport_size = Vector2(get_viewport_rect().size)
-	obstacle_type = randi() % 3
+	obstacle_type = [ObstacleType.CAR, ObstacleType.CYCLIST, ObstacleType.STATUE][randi() % 3]
 	body_entered.connect(_on_body_entered)
 	collision_layer = 2
 	collision_mask = 1
@@ -56,11 +56,11 @@ func _on_body_entered(_body: Node2D) -> void:
 
 func _draw() -> void:
 	match obstacle_type:
-		Type.CAR:
+		ObstacleType.CAR:
 			_draw_car()
-		Type.CYCLIST:
+		ObstacleType.CYCLIST:
 			_draw_cyclist()
-		Type.STATUE:
+		ObstacleType.STATUE:
 			_draw_statue()
 
 

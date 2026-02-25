@@ -180,8 +180,12 @@ func _start_game() -> void:
 	difficulty_level = 0
 	spawn_timer.wait_time = get_spawn_interval()
 	spawn_timer.start()
-	# Spawn pigeon
+	# Spawn pigeon (disconnect old pigeon so its hit/near_miss don't fire after we replace it)
 	if pigeon:
+		if pigeon.hit.is_connected(_on_pigeon_hit):
+			pigeon.hit.disconnect(_on_pigeon_hit)
+		if pigeon.near_miss.is_connected(_on_pigeon_near_miss):
+			pigeon.near_miss.disconnect(_on_pigeon_near_miss)
 		pigeon.queue_free()
 	pigeon = PigeonScene.instantiate()
 	pigeon.position = pigeon_spawn.position
@@ -202,13 +206,13 @@ func _toggle_pause() -> void:
 	get_tree().paused = game_paused
 	if game_paused:
 		spawn_timer.paused = true
-		if pigeon:
+		if pigeon != null and is_instance_valid(pigeon):
 			pigeon.process_mode = Node.PROCESS_MODE_DISABLED
 		for c in obstacle_container.get_children():
 			c.process_mode = Node.PROCESS_MODE_DISABLED
 	else:
 		spawn_timer.paused = false
-		if pigeon:
+		if pigeon != null and is_instance_valid(pigeon):
 			pigeon.process_mode = Node.PROCESS_MODE_INHERIT
 		for c in obstacle_container.get_children():
 			c.process_mode = Node.PROCESS_MODE_INHERIT
@@ -222,13 +226,14 @@ func _on_pigeon_hit() -> void:
 	game_running = false
 	get_tree().paused = false
 	spawn_timer.stop()
-	# Stop duen (ingen bevægelse, ingen collision med cookies)
-	if pigeon:
-		pigeon.process_mode = Node.PROCESS_MODE_DISABLED
-		pigeon.collision_layer = 0
-		pigeon.collision_mask = 0
+	# Stop duen næste frame så vi ikke ændrer node under kollisions-callback
+	if pigeon != null and is_instance_valid(pigeon):
+		pigeon.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+		pigeon.set_deferred("collision_layer", 0)
+		pigeon.set_deferred("collision_mask", 0)
 	for c in obstacle_container.get_children():
-		c.process_mode = Node.PROCESS_MODE_DISABLED
+		if is_instance_valid(c):
+			c.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 	game_over.emit(score, highscore)
 	ui.show_game_over(score, highscore)
 
@@ -295,18 +300,21 @@ func _draw_background() -> void:
 		draw_rect(Rect2(0.0, float(i), w, 5.0), sky_c)
 
 	# Måne (crescent: fuld cirkel, derefter "udskæring" med himmelfarve)
+	# Position bruges også til at undgå stjerner direkte ovenpå månen
 	var moon_pos: Vector2 = Vector2(w * 0.82, h * 0.18)
 	var moon_c: Color = Color(0.88, 0.86, 0.78)
 	var sky_at_moon: Color = Color(0.09, 0.07, 0.2)
-	draw_circle(moon_pos, 20.0, moon_c)
-	draw_circle(moon_pos + Vector2(-14.0, 2.0), 18.0, sky_at_moon)
-
-	# Svag stjerne-prikker
+	# Svag stjerne-prikker (spring stjerner over, der ville ligge inde i månen)
 	var star_c: Color = Color(0.6, 0.58, 0.7)
 	for si in range(24):
 		var sx: float = fmod(float(si * 137), w + 50.0) - 10.0
 		var sy: float = fmod(float(si * 89), base_y - 40.0) + 20.0
-		draw_circle(Vector2(sx, sy), 1.2, star_c)
+		var star_pos: Vector2 = Vector2(sx, sy)
+		if star_pos.distance_to(moon_pos) < 22.0:
+			continue
+		draw_circle(star_pos, 1.2, star_c)
+	draw_circle(moon_pos, 20.0, moon_c)
+	draw_circle(moon_pos + Vector2(-14.0, 2.0), 18.0, sky_at_moon)
 
 	# Bygninger (deterministisk fra x så de ikke flickrer)
 	var building_colors: PackedColorArray = [
