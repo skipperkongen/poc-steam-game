@@ -1,0 +1,33 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="PIGEON PANIC"
+config/description="Minimal 2D arcade game - avoid falling obstacles as a pigeon!"
+run/main_scene="res://res/Main.tscn"
+config/features=PackedStringArray("4.6")
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=480
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+2d_physics/layer_1="pigeon"
+2d_physics/layer_2="obstacles"
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true

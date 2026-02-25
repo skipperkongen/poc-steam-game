@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bpigeon1"]
+
+[ext_resource type="Script" path="res://res/scripts/pigeon.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pigeon"]
+size = Vector2(26, 22)
+
+[node name="Pigeon" type="Area2D"]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, 0)
+shape = SubResource("RectangleShape2D_pigeon")

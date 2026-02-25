@@ -1,0 +1,31 @@
+*.exe
+# Godot 4+ (import cache og metadata)
+.godot/
+*.import
+
+# Godot export/output
+export_presets.cfg
+builds/
+*.pck
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE / editor
+.idea/
+.vscode/
+*.sublime-*
+
+# Logs og midlertidige filer
+*.log
+*.tmp
+*.temp
+*.bak
+
+# Steam / eksterne SDK'er (hvis I bruger lokale kopier)
+# steam_sdk/
